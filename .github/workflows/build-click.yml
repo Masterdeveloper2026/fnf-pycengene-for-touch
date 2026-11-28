@@ -32,7 +32,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake \
+            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake neko \
             libssl-dev zlib1g-dev libcurl4-openssl-dev libopenal-dev libvorbis-dev \
             libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev \
             libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev \
@@ -45,12 +45,23 @@ jobs:
         run: |
           curl -fsSL -o /tmp/haxe.tar.gz \
             "https://github.com/HaxeFoundation/haxe/releases/download/${HAXE_VERSION}/haxe-${HAXE_VERSION}-linux-arm64.tar.gz"
-          mkdir -p /opt/haxe
+          mkdir -p /opt/haxe /opt/glibc-noble
           tar -xzf /tmp/haxe.tar.gz -C /opt/haxe --strip-components=1
-          echo "/opt/haxe" >> "$GITHUB_PATH"
-          echo "LD_LIBRARY_PATH=/opt/haxe" >> "$GITHUB_ENV"
-          export PATH="/opt/haxe:$PATH"
-          export LD_LIBRARY_PATH="/opt/haxe"
+          gh release download assets-v0.2.8 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'glibc-noble.tar.gz' \
+            --dir /tmp
+          tar -xzf /tmp/glibc-noble.tar.gz -C /opt/glibc-noble
+          cat > /usr/local/bin/haxe <<'EOF'
+          #!/bin/sh
+          exec /opt/glibc-noble/ld-linux-aarch64.so.1 --library-path /opt/glibc-noble:/usr/lib/aarch64-linux-gnu:/usr/lib:/lib/aarch64-linux-gnu:/lib /opt/haxe/haxe "$@"
+          EOF
+          cat > /usr/local/bin/haxelib <<'EOF'
+          #!/bin/sh
+          exec /opt/glibc-noble/ld-linux-aarch64.so.1 --library-path /opt/glibc-noble:/usr/lib/aarch64-linux-gnu:/usr/lib:/lib/aarch64-linux-gnu:/lib /opt/haxe/haxelib "$@"
+          EOF
+          chmod +x /usr/local/bin/haxe /usr/local/bin/haxelib
+          echo "HAXE_STD_PATH=/opt/haxe/std" >> "$GITHUB_ENV"
           export HAXE_STD_PATH="/opt/haxe/std"
           haxe -version
           haxelib setup /opt/haxelib
