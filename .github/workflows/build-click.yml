@@ -36,6 +36,7 @@ jobs:
             libssl-dev zlib1g-dev libcurl4-openssl-dev libopenal-dev libvorbis-dev \
             libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev \
             libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev \
+            libdrm-dev libgbm-dev libegl1-mesa-dev libgles2-mesa-dev \
             libpng-dev libjpeg-dev libfreetype6-dev libfontconfig1-dev libdbus-1-dev
 
       - name: Checkout source
