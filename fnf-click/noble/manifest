@@ -1,6 +1,6 @@
 {
     "name": "com.shadowmario.psychengine",
-    "description": "Friday Night Funkin' Psych Engine with Ubuntu Touch swipe and touch controls",
+    "description": "Friday Night Funkin' Psych Engine with full assets and four-zone Ubuntu Touch controls",
     "framework": "ubuntu-touch-24.04-1.x",
     "maintainer": "FNF ARM64 Build <fnf@example.com>",
     "version": "0.2.8",
