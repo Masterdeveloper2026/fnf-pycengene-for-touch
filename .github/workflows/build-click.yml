@@ -32,7 +32,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake neko \
+            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake neko python3 \
             libssl-dev zlib1g-dev libcurl4-openssl-dev libopenal-dev libvorbis-dev \
             libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev \
             libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev \
@@ -47,10 +47,8 @@ jobs:
             "https://github.com/HaxeFoundation/haxe/releases/download/${HAXE_VERSION}/haxe-${HAXE_VERSION}-linux-arm64.tar.gz"
           mkdir -p /opt/haxe /opt/glibc-noble
           tar -xzf /tmp/haxe.tar.gz -C /opt/haxe --strip-components=1
-          gh release download assets-v0.2.8 \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern 'glibc-noble.tar.gz' \
-            --dir /tmp
+          curl -fsSL -o /tmp/glibc-noble.tar.gz \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/assets-v0.2.8/glibc-noble.tar.gz"
           tar -xzf /tmp/glibc-noble.tar.gz -C /opt/glibc-noble
           cat > /usr/local/bin/haxe <<'EOF'
           #!/bin/sh
@@ -81,10 +79,8 @@ jobs:
 
       - name: Download game assets
         run: |
-          gh release download assets-v0.2.8 \
-            --repo "$GITHUB_REPOSITORY" \
-            --pattern 'fnf-arm64-build-main.zip' \
-            --dir "$RUNNER_TEMP"
+          curl -fsSL -o "$RUNNER_TEMP/fnf-arm64-build-main.zip" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/assets-v0.2.8/fnf-arm64-build-main.zip"
           chmod +x scripts/fetch-assets.sh
           ./scripts/fetch-assets.sh "$RUNNER_TEMP/fnf-arm64-build-main.zip"
           test -d assets
@@ -124,8 +120,24 @@ jobs:
           if-no-files-found: error
 
       - name: Attach click to release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload assets-v0.2.8 "$CLICK" --clobber
+          RELEASE_ID="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/assets-v0.2.8" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+          EXISTING_ID="$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" \
+            | CLICK="$CLICK" python3 -c 'import json,os,sys; print(next((a["id"] for a in json.load(sys.stdin) if a["name"] == os.environ["CLICK"]), ""))')"
+          if [ -n "$EXISTING_ID" ]; then
+            curl -fsS -X DELETE -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$EXISTING_ID"
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Content-Type: application/octet-stream' \
+            --data-binary "@$CLICK" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=$CLICK"
 
       - name: Publish to OpenStore
         if: ${{ inputs.publish }}
