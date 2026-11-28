@@ -13,7 +13,7 @@ ZIP="$1"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "Extracting assets from $ZIP ..."
-unzip -q -o "$ZIP" '*/assets/*' '*/art/*' -d "$ROOT/.asset-extract"
+unzip -q -o "$ZIP" '*/assets/*' '*/art/*' '*/example_mods/*' -d "$ROOT/.asset-extract"
 
 SRC="$(find "$ROOT/.asset-extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
 if [ -z "$SRC" ]; then
@@ -21,7 +21,7 @@ if [ -z "$SRC" ]; then
 	exit 1
 fi
 
-for item in assets art; do
+for item in assets art example_mods; do
 	if [ -e "$SRC/$item" ]; then
 		rm -rf "$ROOT/$item"
 		cp -a "$SRC/$item" "$ROOT/$item"
