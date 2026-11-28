@@ -70,12 +70,12 @@ jobs:
 
       - name: Clone Lime source and rebuild for ARM64
         run: |
-          git clone --depth 1 --branch "$LIME_VERSION" https://github.com/openfl/lime.git lime-src
+          git clone --depth 1 --shallow-submodules --recurse-submodules --branch "$LIME_VERSION" https://github.com/openfl/lime.git lime-src
           haxelib dev lime "$GITHUB_WORKSPACE/lime-src"
           cd lime-src
           haxelib run lime rebuild lime linux -D HXCPP_ARM64
           cd "$GITHUB_WORKSPACE"
-          cp -f lime-src/ndll/LinuxArm64/lime.ndll export/release/linux/bin/lime.ndll
+          test -f lime-src/ndll/LinuxArm64/lime.ndll
 
       - name: Download game assets
         run: |
