@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=FNF Psych Engine
+Comment=Friday Night Funkin' Psych Engine for Ubuntu Touch
+Exec=PsychEngine
+Path=.
+Icon=icon.png
+Terminal=false
+Type=Application
+X-Ubuntu-Touch=true
+X-Lomiri-Touch=true
+X-Ubuntu-XMir-Enable=true
+X-Ubuntu-Supported-Orientations=landscape
+X-KDE-FormFactor=desktop;tablet;handset;
+X-Purism-FormFactor=Workstation;Mobile;
+Categories=Game;

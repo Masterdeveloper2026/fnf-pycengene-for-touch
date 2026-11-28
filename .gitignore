@@ -1,0 +1,17 @@
+assets/
+art/
+export/
+obj/
+build/
+mods/
+plugins/
+*.zip
+*.click
+*.ndll
+*.so
+*.o
+*.a
+.DS_Store
+__pycache__/
+*.pyc
+fnf-click/publish/build/*.click

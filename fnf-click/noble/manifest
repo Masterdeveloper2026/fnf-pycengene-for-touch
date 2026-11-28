@@ -1,0 +1,15 @@
+{
+    "name": "com.shadowmario.psychengine",
+    "description": "Friday Night Funkin' Psych Engine with Ubuntu Touch swipe and touch controls",
+    "framework": "ubuntu-touch-24.04-1.x",
+    "maintainer": "FNF ARM64 Build <fnf@example.com>",
+    "version": "0.2.8",
+    "title": "FNF Psych Engine",
+    "architecture": "arm64",
+    "hooks": {
+        "psychengine": {
+            "apparmor": "psychengine.apparmor",
+            "desktop": "psychengine.desktop"
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "name": "com.shadowmario.psychengine",
+    "description": "Friday Night Funkin' Psych Engine with full assets and four-zone Ubuntu Touch controls",
+    "framework": "ubuntu-sdk-20.04",
+    "maintainer": "FNF ARM64 Build <fnf@example.com>",
+    "version": "0.2.8",
+    "title": "FNF Psych Engine",
+    "architecture": "arm64",
+    "hooks": {
+        "psychengine": {
+            "apparmor": "psychengine.apparmor",
+            "desktop": "psychengine.desktop"
+        }
+    }
+}

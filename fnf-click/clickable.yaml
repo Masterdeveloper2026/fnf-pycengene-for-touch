@@ -1,0 +1,6 @@
+clickable_minimum_required: "8"
+builder: custom
+build: "true"
+framework: ubuntu-sdk-20.04
+build_dir: /home/serafeim/fnf-click/publish/build
+install_dir: /home/serafeim/fnf-click/publish/install
