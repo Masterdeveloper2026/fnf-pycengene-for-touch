@@ -1,0 +1,130 @@
+name: build-click
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the finished click to OpenStore
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fnf-arm64-click
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: ubuntu:20.04
+    env:
+      HAXE_VERSION: 4.3.7
+      LIME_VERSION: 8.2.2
+      HXCPP_VERSION: 4.3.2
+      CLICK: com.shadowmario.psychengine_0.2.8_arm64.click
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake \
+            libssl-dev zlib1g-dev libcurl4-openssl-dev libopenal-dev libvorbis-dev \
+            libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev \
+            libpng-dev libjpeg-dev libfreetype6-dev libfontconfig1-dev libdbus-1-dev
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Haxe and haxelibs
+        run: |
+          curl -fsSL -o /tmp/haxe.tar.gz \
+            "https://github.com/HaxeFoundation/haxe/releases/download/${HAXE_VERSION}/haxe-${HAXE_VERSION}-linux-arm64.tar.gz"
+          mkdir -p /opt/haxe
+          tar -xzf /tmp/haxe.tar.gz -C /opt/haxe --strip-components=1
+          echo "/opt/haxe" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=/opt/haxe" >> "$GITHUB_ENV"
+          export PATH="/opt/haxe:$PATH"
+          export LD_LIBRARY_PATH="/opt/haxe"
+          export HAXE_STD_PATH="/opt/haxe/std"
+          haxe -version
+          haxelib setup /opt/haxelib
+          haxelib install hxcpp "$HXCPP_VERSION" --neverprompt
+          haxelib install lime "$LIME_VERSION" --neverprompt
+          haxelib install format 3.8.0 --neverprompt
+          haxelib install hxp 1.3.2 --neverprompt
+
+      - name: Clone Lime source and rebuild for ARM64
+        run: |
+          git clone --depth 1 --branch "$LIME_VERSION" https://github.com/openfl/lime.git lime-src
+          haxelib dev lime "$GITHUB_WORKSPACE/lime-src"
+          cd lime-src
+          haxelib run lime rebuild lime linux -D HXCPP_ARM64
+          cd "$GITHUB_WORKSPACE"
+          cp -f lime-src/ndll/LinuxArm64/lime.ndll export/release/linux/bin/lime.ndll
+
+      - name: Download game assets
+        run: |
+          gh release download assets-v0.2.8 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'fnf-arm64-build-main.zip' \
+            --dir "$RUNNER_TEMP"
+          chmod +x scripts/fetch-assets.sh
+          ./scripts/fetch-assets.sh "$RUNNER_TEMP/fnf-arm64-build-main.zip"
+          test -d assets
+          test -d art
+
+      - name: Build Psych Engine ARM64
+        run: |
+          haxelib run lime build Project.xml linux \
+            -D officialBuild \
+            -D ubuntuTouch \
+            -D HXCPP_ARM64 \
+            -release
+
+      - name: Stage ARM64 binary
+        run: |
+          mkdir -p arm64-bin
+          cp -a export/release/linux/bin/. arm64-bin/
+          cp -f lime-src/ndll/LinuxArm64/lime.ndll arm64-bin/lime.ndll
+          file arm64-bin/PsychEngine arm64-bin/lime.ndll
+          file arm64-bin/PsychEngine | grep -q 'ARM aarch64'
+          file arm64-bin/lime.ndll | grep -q 'ARM aarch64'
+          test -d arm64-bin/assets
+          test -d arm64-bin/art
+
+      - name: Package click
+        run: |
+          chmod +x fnf-click/build-click.sh
+          ./fnf-click/build-click.sh focal arm64-bin "$CLICK"
+          ar t "$CLICK"
+          sha256sum "$CLICK"
+
+      - name: Upload click artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnf-psych-engine-arm64-click
+          path: ${{ env.CLICK }}
+          if-no-files-found: error
+
+      - name: Attach click to release
+        run: |
+          gh release upload assets-v0.2.8 "$CLICK" --clobber
+
+      - name: Publish to OpenStore
+        if: ${{ inputs.publish }}
+        env:
+          OPENSTORE_API_KEY: ${{ secrets.OPENSTORE_API_KEY }}
+        run: |
+          test -n "$OPENSTORE_API_KEY"
+          curl -fsS -X POST \
+            --url "https://open-store.io/api/v3/manage/com.shadowmario.psychengine/revision?apikey=${OPENSTORE_API_KEY}" \
+            -F "file=@${CLICK}" \
+            -F "channel=focal" \
+            -F "changelog=0.2.8: Finally FNF is now available on Ubuntu Touch. Fans of Friday Night Funkin can now play Psych Engine with four-zone touch controls on touchscreen tablets. This is still alpha/beta, built with AI help and not fully tested. Please try it first and send feedback to lukasvamvakas@gmail.com."
+          echo "OpenStore upload complete"
