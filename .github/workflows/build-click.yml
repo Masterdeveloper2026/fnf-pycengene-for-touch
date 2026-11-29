@@ -73,6 +73,18 @@ jobs:
           haxelib install flixel-tools 1.5.1 --neverprompt
           haxelib install hscript-iris 1.1.3 --neverprompt
           haxelib install tjson 1.4.0 --neverprompt
+          haxelib install openfl 9.4.1 --neverprompt
+          haxelib install flixel-ui 2.6.1 --neverprompt
+          haxelib install hscript 2.5.0 --neverprompt
+          haxelib install polymod 1.8.0 --neverprompt
+          haxelib install newgrounds 2.0.0 --neverprompt
+          haxelib install discord_rpc 1.0.0 --neverprompt
+          haxelib install thx.core 0.44.0 --neverprompt
+          haxelib install thx.semver 0.2.2 --neverprompt
+          haxelib install tink_core 2.1.1 --neverprompt
+          haxelib install jsonpatch 1.1.0 --neverprompt
+          haxelib install jsonpath 1.1.0 --neverprompt
+          haxelib install hxCodec 3.0.2 --neverprompt
           haxelib git flxanimate https://github.com/Dot-Stuff/flxanimate 768740a56b26aa0c072720e0d1236b94afe68e3e
           haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 1906c4a96f6bb6df66562b3f24c62f4c5bba14a7
           haxelib git funkin.vis https://github.com/FunkinCrew/funkVis 22b1ce089dd924f15cdc4632397ef3504d464e90
