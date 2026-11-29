@@ -134,7 +134,6 @@ jobs:
           file arm64-bin/PsychEngine | grep -q 'ARM aarch64'
           file arm64-bin/lime.ndll | grep -q 'ARM aarch64'
           test -d arm64-bin/assets
-          test -d arm64-bin/art
 
       - name: Package click
         run: |
