@@ -32,7 +32,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake neko python3 \
+            build-essential ca-certificates curl git unzip tar file rsync pkg-config cmake neko python3 python3-pil ffmpeg \
             libssl-dev zlib1g-dev libcurl4-openssl-dev libopenal-dev libvorbis-dev \
             libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev \
             libgl1-mesa-dev libasound2-dev libpulse-dev libudev-dev \
@@ -134,6 +134,13 @@ jobs:
           file arm64-bin/PsychEngine | grep -q 'ARM aarch64'
           file arm64-bin/lime.ndll | grep -q 'ARM aarch64'
           test -d arm64-bin/assets
+
+      - name: Optimize assets for OpenStore size limit
+        run: |
+          chmod +x scripts/optimize-for-openstore.sh
+          ./scripts/optimize-for-openstore.sh arm64-bin 96k
+          file arm64-bin/PsychEngine | grep -q 'ARM aarch64'
+          file arm64-bin/lime.ndll | grep -q 'ARM aarch64'
 
       - name: Package click
         run: |
