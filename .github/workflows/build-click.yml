@@ -182,9 +182,20 @@ jobs:
           OPENSTORE_API_KEY: ${{ secrets.OPENSTORE_API_KEY }}
         run: |
           test -n "$OPENSTORE_API_KEY"
-          curl -fsS -X POST \
+          RESPONSE="$RUNNER_TEMP/openstore-response.json"
+          set +e
+          CODE="$(curl -sS -o "$RESPONSE" -w '%{http_code}' -X POST \
             --url "https://open-store.io/api/v3/manage/com.shadowmario.psychengine/revision?apikey=${OPENSTORE_API_KEY}" \
             -F "file=@${CLICK}" \
             -F "channel=focal" \
-            -F "changelog=0.2.8: Finally FNF is now available on Ubuntu Touch. Fans of Friday Night Funkin can now play Psych Engine with four-zone touch controls on touchscreen tablets. This is still alpha/beta, built with AI help and not fully tested. Please try it first and send feedback to lukasvamvakas@gmail.com."
-          echo "OpenStore upload complete"
+            -F "changelog=0.2.8: Finally FNF is now available on Ubuntu Touch. Fans of Friday Night Funkin can now play Psych Engine with four-zone touch controls on touchscreen tablets. This is still alpha/beta, built with AI help and not fully tested. Please try it first and send feedback to lukasvamvakas@gmail.com.")"
+          set -e
+          if [ "$CODE" = "200" ]; then
+            echo "OpenStore upload complete"
+          elif [ "$CODE" = "400" ] && grep -q 'revision already exists with this version' "$RESPONSE"; then
+            echo "OpenStore revision for this version was already uploaded"
+          else
+            echo "OpenStore upload failed with HTTP $CODE" >&2
+            cat "$RESPONSE" >&2
+            exit 1
+          fi

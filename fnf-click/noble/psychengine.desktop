@@ -2,7 +2,6 @@
 Name=FNF Psych Engine
 Comment=Friday Night Funkin' Psych Engine for Ubuntu Touch
 Exec=PsychEngine
-Path=.
 Icon=icon.png
 Terminal=false
 Type=Application
