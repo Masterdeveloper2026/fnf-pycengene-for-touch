@@ -90,6 +90,15 @@ jobs:
           haxelib git funkin.vis https://github.com/FunkinCrew/funkVis 22b1ce089dd924f15cdc4632397ef3504d464e90
           haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git cbf91e2180fd2e374924fe74844086aab7891666
 
+      - name: Install ARM64 LuaJIT static library
+        run: |
+          curl -fsSL -o /tmp/libluajit-arm64.a \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/assets-v0.2.8/libluajit-arm64.a"
+          ar p /tmp/libluajit-arm64.a lj_vm.o > /tmp/lj_vm.o
+          readelf -h /tmp/lj_vm.o | grep -q 'AArch64'
+          cp -f /tmp/libluajit-arm64.a \
+            /opt/haxelib/linc_luajit/git/lib/lua/lib/Linux64/libluajit.a
+
       - name: Clone Lime source and rebuild for ARM64
         run: |
           git clone --depth 1 --shallow-submodules --recurse-submodules --branch "$LIME_VERSION" https://github.com/openfl/lime.git lime-src
